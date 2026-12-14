@@ -55,6 +55,15 @@ type _Mail struct {
 	Sender string `yaml:"sender"`
 }
 
+// SMTP 발송 계정. 값은 환경 변수로만 받는다 (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_SENDER)
+type _Smtp struct {
+	Host     string
+	Port     string
+	User     string
+	Password string
+	Sender   string
+}
+
 type _Sms struct {
 	User   string `yaml:"user"`
 	Key    string `yaml:"key"`
@@ -81,6 +90,7 @@ type Config struct {
 }
 
 var Mail _Mail
+var Smtp _Smtp
 var Database _Database
 var Sms _Sms
 var Tls _Tls
@@ -237,6 +247,15 @@ func Init() {
 	}
 	if envDBPass != "" {
 		Database.Password = envDBPass
+	}
+
+	Smtp.Host = strings.TrimSpace(os.Getenv("SMTP_HOST"))
+	Smtp.Port = strings.TrimSpace(os.Getenv("SMTP_PORT"))
+	Smtp.User = strings.TrimSpace(os.Getenv("SMTP_USER"))
+	Smtp.Password = os.Getenv("SMTP_PASSWORD")
+	Smtp.Sender = strings.TrimSpace(os.Getenv("SMTP_SENDER"))
+	if Smtp.Sender == "" {
+		Smtp.Sender = Mail.Sender
 	}
 
 	envTlsCert := strings.TrimSpace(os.Getenv("TLS_CERT")) // file path: keep case as-is
