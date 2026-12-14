@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"io"
 	"math/rand"
@@ -385,11 +386,16 @@ func XmlDecode(str string, item interface{}) error {
 
 func SendMail(email string, title string, content string) error {
 
-	server := "wsmtp.ecounterp.com"
-	port := "587"
-	user := "yuhki.yi@lfoinc.com"
-	passwd := "dkTkfl132!"
-	sender := "meet <yuhki.yi@lfoinc.com>"
+	// SMTP 계정 정보는 코드에 두지 않고 환경 변수(SMTP_*)로 받는다. global/config 참고
+	server := config.Smtp.Host
+	port := config.Smtp.Port
+	user := config.Smtp.User
+	passwd := config.Smtp.Password
+	sender := config.Smtp.Sender
+
+	if server == "" || user == "" || passwd == "" {
+		return errors.New("smtp is not configured: set SMTP_HOST, SMTP_USER, SMTP_PASSWORD")
+	}
 
 	if port == "" {
 		port = "587"
